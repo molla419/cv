@@ -77,6 +77,9 @@ pub(crate) fn stream_conn(
 /// [`stream_conn`] for a store that keeps this schema under another harness id (ZCode): the
 /// affordances are tagged `h` rather than [`Harness::OpenCode`]. The caller re-tags the returned
 /// session and each message's harness bag.
+///
+/// This is the *verification* seam: it reads an uncommitted transaction, so it carries neither a
+/// caller read set nor a session guard and every span is resolved eagerly.
 #[cfg(feature = "sqlite")]
 pub(crate) fn stream_conn_as(
     h: Harness,
@@ -99,6 +102,26 @@ pub(crate) fn stream_conn_as(
     });
     guard.end_pass();
     result
+}
+
+/// A session read from an OpenCode-format database the caller opened, threading the caller's
+/// provenance read set so lazy spans resolve. This is the *source* seam (`cv port` sets
+/// `Demand::spans`): without the caller's read set every span resolves against an empty one and the
+/// read fails with "SQLite source dependencies changed or unavailable". No session guard, exactly
+/// as `db::stream` reads OpenCode's own store.
+#[cfg(feature = "sqlite")]
+pub(crate) fn stream_conn_from(
+    h: Harness,
+    conn: &rusqlite::Connection,
+    reads: &crate::source::ReadSet,
+    r: &SessionRef,
+    opts: &Demand,
+    sink: &mut dyn MessageSink,
+) -> Result<Session> {
+    crate::stream::checked(sink, |sink| {
+        let mut spawns = crate::affordance::AffordanceSink::new(h, sink);
+        db::stream_snapshot_with_guard(r, opts, &mut spawns, reads, conn, None)
+    })
 }
 
 /// The sessions an OpenCode-format SQLite store holds, discovered without parsing bodies.

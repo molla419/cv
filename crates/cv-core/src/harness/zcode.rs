@@ -186,7 +186,9 @@ impl Adapter for Zcode {
         let conn =
             crate::harness::store::sqlite::open_ro(&r.path).with_context(|| format!("opening {}", r.path.display()))?;
         let mut retag = Retag { inner: sink };
-        let mut session = conn.read(|conn, _| opencode::stream_conn_as(Harness::Zcode, conn, r, opts, &mut retag))?;
+        let mut session = conn.read(|conn, reads| {
+            opencode::stream_conn_from(Harness::Zcode, conn, reads, r, opts, &mut retag)
+        })?;
         retag_session(&mut session);
         Ok(session)
     }
