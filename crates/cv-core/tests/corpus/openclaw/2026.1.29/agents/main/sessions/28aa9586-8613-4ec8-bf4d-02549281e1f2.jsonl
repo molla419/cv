@@ -1,6 +1,0 @@
-{"type":"session","version":3,"id":"28aa9586-8613-4ec8-bf4d-02549281e1f2","timestamp":"2026-10-11T20:26:41.778Z","cwd":"/home/corpus/project"}
-{"type":"model_change","id":"161ae696","parentId":null,"timestamp":"2026-10-11T20:26:41.779Z","provider":"corpus","modelId":"glm-5.3-flash"}
-{"type":"thinking_level_change","id":"f8ee43c5","parentId":"161ae696","timestamp":"2026-10-11T20:26:41.779Z","thinkingLevel":"low"}
-{"type":"custom","customType":"model-snapshot","data":{"timestamp":1791750401779,"provider":"corpus","modelApi":"openai-completions","modelId":"glm-5.3-flash"},"id":"cd0271cf","parentId":"f8ee43c5","timestamp":"2026-10-11T20:26:41.779Z"}
-{"type":"message","id":"8c09b945","parentId":"cd0271cf","timestamp":"2026-10-11T20:26:41.780Z","message":{"role":"user","content":[{"type":"text","text":"Reply with the single word ok."}],"timestamp":1791750401779}}
-{"type":"message","id":"4abc29f5","parentId":"8c09b945","timestamp":"2026-10-11T20:26:46.193Z","message":{"role":"assistant","content":[{"type":"text","text":"ok"}],"api":"openai-completions","provider":"corpus","model":"glm-5.3-flash","usage":{"input":2651,"output":3,"cacheRead":2880,"cacheWrite":0,"totalTokens":5534,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"stop","timestamp":1791750401780}}

@@ -1,1 +1,0 @@
-{"agentType":"workflow-subagent","description":"say:yes","workflowPhase":"Say","spawnDepth":1,"requestShape":"foreground","requestNonInteractive":true}
