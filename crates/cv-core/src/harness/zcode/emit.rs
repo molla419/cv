@@ -277,7 +277,8 @@ fn write_database_with_verify(
 
     let base = created;
     let mut seq: u64 = 0;
-    let mut previous: Option<String> = None;
+    let mut turn_root: Option<String> = None;
+    let mut last_mts = i64::MIN;
     for msg in &session.messages {
         // Tool turns fold into the assistant's parts; only an orphan result keeps a row.
         if msg.role == Role::Tool && !msg.content.iter().any(|b| is_orphan_result(b, &called)) {
@@ -289,7 +290,17 @@ fn write_database_with_verify(
             _ => "user",
         };
         let mid = message_id(seq);
-        let mts = msg.timestamp.map(|t| t.timestamp_millis()).unwrap_or(base + seq as i64);
+        if role == "user" {
+            turn_root = Some(mid.clone());
+        }
+        // The store is read back with `ORDER BY time_created, id`, so the recorded time has to stay
+        // monotonic in emission order: a source whose clock put a reply before the prompt it answers
+        // (Claude does this when a turn's `thinking` starts before the prompt is stamped) would come
+        // back swapped. Clamp forward; the tie is broken by the monotonic id. Only a message whose
+        // own stamp lands earlier than the one before it is moved.
+        let candidate = msg.timestamp.map(|t| t.timestamp_millis()).unwrap_or(base + seq as i64);
+        let mts = candidate.max(last_mts);
+        last_mts = mts;
 
         let mut mdata = Map::new();
         mdata.insert("role".into(), json!(role));
@@ -299,9 +310,11 @@ fn write_database_with_verify(
             time.insert("completed".into(), json!(mts));
         }
         mdata.insert("time".into(), Value::Object(time));
-        if let Some(prev) = &previous {
-            if role == "assistant" {
-                mdata.insert("parentID".into(), json!(prev));
+        // Native rows point an assistant at the user message that opened its turn, never at the
+        // previous assistant: a user→assistant chain keeps the reader's turn grouping stable.
+        if role == "assistant" {
+            if let Some(root) = &turn_root {
+                mdata.insert("parentID".into(), json!(root));
             }
         }
         // The model lives per message. `modelID`/`providerID` are spelled as OpenCode's codec (and
@@ -454,7 +467,6 @@ fn write_database_with_verify(
                 .context("inserting zcode part")?;
             pidx += 1;
         }
-        previous = Some(mid);
         seq += 1;
     }
 
