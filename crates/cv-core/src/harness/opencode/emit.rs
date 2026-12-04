@@ -567,7 +567,7 @@ mod tests {
 /// OpenCode refuses to resume a session whose provider it has no credentials for. Unknown
 /// families fall back to `clustervision`.
 #[cfg(feature = "sqlite")]
-fn provider_id<'a>(session: &'a Session, model: &str) -> &'a str {
+pub(crate) fn provider_id<'a>(session: &'a Session, model: &str) -> &'a str {
     session
         .harness_extra(crate::harness::Harness::OpenCode)
         .and_then(|b| b.get("model"))
@@ -578,7 +578,7 @@ fn provider_id<'a>(session: &'a Session, model: &str) -> &'a str {
 
 /// The OpenCode provider for a model id, by family prefix; `clustervision` when unknown.
 #[cfg(feature = "sqlite")]
-fn provider_for_model(model: &str) -> &'static str {
+pub(crate) fn provider_for_model(model: &str) -> &'static str {
     let m = model.rsplit('/').next().unwrap_or(model).to_ascii_lowercase();
     let has = |prefixes: &[&str]| prefixes.iter().any(|p| m.starts_with(p));
     if has(&["claude-"]) {

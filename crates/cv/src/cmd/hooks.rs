@@ -349,6 +349,7 @@ fn host(h: Harness) -> Option<Host> {
         }),
         Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::Hermes
@@ -1631,6 +1632,7 @@ fn selector(harness: Harness, id: &str) -> String {
         Harness::Codex => format!("codex:{id}"),
         Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::Hermes

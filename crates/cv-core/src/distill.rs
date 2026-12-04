@@ -3859,6 +3859,7 @@ fn session_allows_live_fs(session: &Session) -> bool {
         | Harness::Codex
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::OpenClaw

@@ -369,6 +369,7 @@ pub fn classify_tool_view(h: Harness, name: &str, input: JsonView<'_>) -> Result
             "question" => Some((Question, "ask")),
             _ => None,
         },
+        Harness::Zcode => None,
         Harness::Roo => match name {
             "skill" => Some((Skill, "load")),
             _ => None,
@@ -501,6 +502,8 @@ pub fn spawn_returns(h: Harness, name: &str) -> Option<Returns> {
             "subagent" => Some(Returns::ResultUnless("in the background")),
             _ => None,
         },
+        // ZCode's sub-agent tool is `Agent` (Claude's name), returning later like Claude's.
+        Harness::Zcode => matches!(name, "Agent").then_some(Returns::Later),
         Harness::Cline => match name {
             "spawn_agent" => Some(Returns::Result),
             "team_spawn_teammate" => Some(Returns::Later),

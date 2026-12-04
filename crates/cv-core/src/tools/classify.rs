@@ -167,6 +167,7 @@ fn codex_exec_harness(harness: Option<Harness>, bare: &str) -> Option<Harness> {
             Harness::Claude
             | Harness::Grok
             | Harness::OpenCode
+            | Harness::Zcode
             | Harness::Gemini
             | Harness::Antigravity
             | Harness::Hermes
@@ -207,6 +208,7 @@ fn is_spawn_tool(harness: Option<Harness>, bare: &str) -> bool {
             | Harness::Codex
             | Harness::Grok
             | Harness::OpenCode
+            | Harness::Zcode
             | Harness::Hermes
             | Harness::OpenClaw
             | Harness::Pi
@@ -824,6 +826,7 @@ fn classify_bg_tool(harness: Option<Harness>, bare: &str, input: JsonView<'_>) -
             Harness::Claude
             | Harness::Grok
             | Harness::OpenCode
+            | Harness::Zcode
             | Harness::Gemini
             | Harness::Antigravity
             | Harness::Hermes
@@ -1545,6 +1548,7 @@ pub fn spawn_return_id(h: Harness, name: &str, result_text: &str, is_error: bool
         | Harness::Codex
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::Hermes

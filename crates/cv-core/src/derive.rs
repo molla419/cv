@@ -127,6 +127,7 @@ pub(crate) fn verify(
         Harness::Codex
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::OpenClaw
         | Harness::Gemini
         | Harness::Antigravity

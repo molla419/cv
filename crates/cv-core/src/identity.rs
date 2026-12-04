@@ -26,6 +26,7 @@ fn is_profile_sessions_dir(harness: Harness, p: &Path) -> bool {
         | Harness::Antigravity
         | Harness::LmStudio
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Cline
         | Harness::Roo
         | Harness::Continue
@@ -54,6 +55,7 @@ fn uses_subagents_dir(harness: Harness) -> bool {
         | Harness::Antigravity
         | Harness::LmStudio
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Cline
         | Harness::Roo
         | Harness::Continue

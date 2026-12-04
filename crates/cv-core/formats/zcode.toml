@@ -1,0 +1,25 @@
+# formats/zcode.toml — the vocabulary cv's `zcode` adapter is checked against (docs/INTERFACE-V2.md §7).
+# ZCode's store is an OpenCode-1.x fork: the reader is OpenCode's SQLite codec, so only the fork's
+# own tables/columns and the writer's store path are listed here. generic = interpreted by a blanket
+# rule; carried = verbatim under ParseOptions::complete only; ignored = known and deliberately
+# skipped; handled = interpreted, but not by a match arm (a SQL identifier, a path).
+# tests/formats_manifest.rs holds it to the adapter source.
+
+harness = "zcode"
+source_files = ["harness/zcode.rs", "harness/zcode/emit.rs", "harness/opencode.rs", "harness/opencode/record.rs"]
+store = [
+  "${ZCODE_HOME:-~/.zcode}/cli/db/db.sqlite (session/message/part + sequence; an OpenCode-1.x fork)",
+]
+
+[upstream]
+repo = "https://github.com/zai-org/ZCode"
+commit = "unknown (store shape observed on the 0.18.3 desktop build)"
+date = "2026-12-04"
+
+[types]
+"table.session" = { status = "handled", note = "sqlite; session/part ids are sess_/part_, the model lives per message" }
+"table.message" = { status = "handled", note = "sqlite; data re-hydrated with id/sessionID, ordered by sequence then time_created" }
+"table.part" = { status = "handled", note = "sqlite; data re-hydrated with id/messageID/sessionID" }
+"table.session_input" = { status = "ignored", note = "admitted-but-undelivered prompts; per-live-turn bookkeeping" }
+"table.session_entry" = { status = "ignored", note = "per-session journal entries; not part of the transcript" }
+"table.session_runtime_presence" = { status = "ignored", note = "live-run markers" }

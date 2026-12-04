@@ -13,6 +13,7 @@ pub fn verified(h: Harness) -> Option<&'static str> {
         Harness::Grok
         | Harness::Pi
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::Hermes

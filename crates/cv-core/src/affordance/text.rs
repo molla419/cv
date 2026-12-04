@@ -275,6 +275,7 @@ pub(super) fn running_cell_summary(
         Harness::Claude
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Gemini
         | Harness::Antigravity
         | Harness::Hermes

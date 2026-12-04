@@ -150,6 +150,8 @@ fn json_consumers_unreadable_sources_return_errors_before_emit_writes() {
         (Harness::Antigravity, cv_core::harness::antigravity::emit),
         #[cfg(feature = "sqlite")]
         (Harness::Devin, cv_core::harness::devin::emit),
+        #[cfg(feature = "sqlite")]
+        (Harness::Zcode, cv_core::harness::zcode::emit),
     ];
     let declared: std::collections::HashSet<_> = direct.iter().map(|(target, _)| *target).collect();
     assert_eq!(declared.len(), direct.len(), "duplicate direct emitter");

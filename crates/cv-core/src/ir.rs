@@ -77,6 +77,9 @@ harnesses! {
     Codex => "codex",
     Grok => "grok",
     OpenCode => "opencode",
+    /// Z.ai's ZCode desktop/CLI agent, `~/.zcode/cli/db/db.sqlite` — an OpenCode-1.x fork
+    /// (`session`/`message`/`part`, plus `sequence` and the fork's session columns).
+    Zcode => "zcode",
     Gemini => "gemini",
     /// Google Antigravity (`agy` CLI, Antigravity 2.0, Antigravity IDE), `~/.gemini/antigravity*`.
     Antigravity => "antigravity",
@@ -123,6 +126,7 @@ impl Harness {
             "codex" => Harness::Codex,
             "grok" => Harness::Grok,
             "opencode" | "oc" => Harness::OpenCode,
+            "zcode" | "z-code" | "zai" => Harness::Zcode,
             "gemini" => Harness::Gemini,
             "antigravity" | "agy" | "antigravity-cli" | "antigravity-ide" => Harness::Antigravity,
             "hermes" | "hermes-agent" => Harness::Hermes,
@@ -285,6 +289,9 @@ impl Harness {
     pub fn turns_keep_records(self) -> bool {
         match self {
             Harness::OpenCode => true,
+            // The ZCode reader is OpenCode's codec over the fork's tables: a complete read still
+            // replays each record verbatim.
+            Harness::Zcode => true,
             Harness::Claude
             | Harness::Codex
             | Harness::Grok

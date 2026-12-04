@@ -238,6 +238,8 @@ fn emitter_for(target: Harness) -> Result<StagedEmitFn, &'static str> {
         Harness::Codex => crate::harness::codex::emit_staged,
         Harness::Grok => crate::harness::grok::emit_staged,
         Harness::OpenCode => crate::harness::opencode::emit_staged,
+        #[cfg(feature = "sqlite")]
+        Harness::Zcode => crate::harness::zcode::emit_staged,
         Harness::OpenClaw => crate::harness::openclaw::emit_staged,
         Harness::Gemini => crate::harness::gemini::emit_staged,
         #[cfg(feature = "sqlite")]
@@ -254,7 +256,9 @@ fn emitter_for(target: Harness) -> Result<StagedEmitFn, &'static str> {
         // gemini-cli recording it no longer reads.
         Harness::Qwen => crate::harness::qwen::emit_staged,
         #[cfg(not(feature = "sqlite"))]
-        Harness::Hermes | Harness::Antigravity | Harness::Devin => return Err("requires the `sqlite` feature"),
+        Harness::Hermes | Harness::Antigravity | Harness::Devin | Harness::Zcode => {
+            return Err("requires the `sqlite` feature")
+        }
         // Parse-only harnesses (Cursor, Goose, desktop apps, …) aren't conversion targets. Kimi
         // (`~/.kimi`) is not one either: kimi-cli froze that store in 2026-06 and migrates it to
         // `~/.kimi-code` on open, so a session written there was a port to nowhere.
@@ -734,6 +738,7 @@ fn retractor_for(target: Harness) -> Option<RetractFn> {
         | Harness::Codex
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::OpenClaw
         | Harness::Gemini
         | Harness::Hermes
@@ -843,6 +848,7 @@ pub fn retract_emitted(
             | Harness::Codex
             | Harness::Grok
             | Harness::OpenCode
+            | Harness::Zcode
             | Harness::Gemini
             | Harness::Antigravity
             | Harness::Pi

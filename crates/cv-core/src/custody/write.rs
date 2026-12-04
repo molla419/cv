@@ -902,6 +902,7 @@ fn is_legacy_entry_unchanged(
         Harness::Claude
         | Harness::Antigravity
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::Kimi
         | Harness::KimiCode
         | Harness::Grok

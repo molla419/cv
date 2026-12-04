@@ -22,6 +22,8 @@ fn specs(h: Harness) -> &'static [(Base, &'static str, &'static [&'static str])]
         Harness::Grok => &[(H, ".grok", &[])],
         Harness::OpenCode => &[
             (E("XDG_DATA_HOME"), "opencode", &[]), (H, ".local/share/opencode", &["/.local/share/opencode"])],
+        Harness::Zcode => &[
+            (E("ZCODE_HOME"), "cli/db", &["$ZCODE_HOME/cli/db", "${ZCODE_HOME}/cli/db"]), (H, ".zcode/cli/db", &["/.zcode/cli/db"])],
         Harness::Gemini => &[(H, ".gemini/tmp", &["/.gemini/tmp"])],
         Harness::Antigravity => &[
             (E("ANTIGRAVITY_APP_DATA_DIR"), "brain", &[]), (E("ANTIGRAVITY_APP_DATA_DIR"), "conversations", &[]),
@@ -102,6 +104,9 @@ mod tests {
             "/.gemini/tmp",
             "/.gemini/antigravity",
             "/.local/share/opencode",
+            "/.zcode/cli/db",
+            "$ZCODE_HOME/cli/db",
+            "${ZCODE_HOME}/cli/db",
             "/.local/share/devin/cli",
             "/.local/share/zed/threads",
             "/.local/share/goose/sessions",

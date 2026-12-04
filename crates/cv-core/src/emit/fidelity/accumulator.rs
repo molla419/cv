@@ -614,6 +614,14 @@ fn target_profile(h: Harness) -> TargetProfile {
             opencode_non_assistant_unavail_text: true,
             ..base
         },
+        // The ZCode writer is the OpenCode v1 writer against the fork's columns, so every
+        // wire-shape rule OpenCode's profile states holds here too.
+        Harness::Zcode => TargetProfile {
+            folds_tool_result: true,
+            orphan_result_shell: OrphanShell::OpenCode,
+            opencode_non_assistant_unavail_text: true,
+            ..base
+        },
         Harness::Gemini => TargetProfile {
             folds_tool_result: true,
             separated_assistant: true,
@@ -802,7 +810,7 @@ fn project_image(
                 finish_image_media(media_type, data_ref, false, true)
             }
         }
-        Harness::OpenCode => {
+        Harness::OpenCode | Harness::Zcode => {
             if is_source && role != UnitRole::Assistant {
                 if let Some(unavail) = opencode_attachment_unavailable("Image", media_type, data_ref) {
                     return MediaProjection::DegradedText(unavail);
@@ -890,7 +898,7 @@ fn project_file(
                 MediaProjection::Dropped
             }
         }
-        Harness::OpenCode => {
+        Harness::OpenCode | Harness::Zcode => {
             let uri = source.or(path);
             if is_source && role != UnitRole::Assistant {
                 if let Some(unavail) = opencode_attachment_unavailable("File", mime, uri) {
@@ -1503,6 +1511,7 @@ fn target_bag_facts(
         Harness::Claude
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::OpenClaw
         | Harness::Gemini
         | Harness::Cline
@@ -1532,6 +1541,7 @@ fn source_has_raw_content_override(from: Harness, message: &Message) -> bool {
         Harness::Codex
         | Harness::Grok
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::OpenClaw
         | Harness::Gemini
         | Harness::Hermes
@@ -1562,7 +1572,7 @@ fn turn_text_join_separator(target: Harness, written_from: Option<Harness>, mess
             (!has_images && matches!(message.role, Role::System | Role::User | Role::Assistant)).then_some("\n")
         }
         Harness::Codex => matches!(message.role, Role::System | Role::User).then_some("\n"),
-        Harness::OpenCode => matches!(message.role, Role::System | Role::User).then_some(""),
+        Harness::OpenCode | Harness::Zcode => matches!(message.role, Role::System | Role::User).then_some(""),
         Harness::Claude => {
             let special = written_from
                 .and_then(|src| write_rules(target).system_fate.map(|f| f(src, message)))

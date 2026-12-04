@@ -62,6 +62,7 @@ mod record;
 mod v2;
 pub use emit::emit;
 pub(crate) use emit::emit_staged;
+pub(crate) use emit::provider_id;
 
 #[cfg(feature = "sqlite")]
 pub(crate) fn stream_conn(
@@ -70,9 +71,23 @@ pub(crate) fn stream_conn(
     opts: &Demand,
     sink: &mut dyn MessageSink,
 ) -> Result<Session> {
+    stream_conn_as(Harness::OpenCode, conn, r, opts, sink)
+}
+
+/// [`stream_conn`] for a store that keeps this schema under another harness id (ZCode): the
+/// affordances are tagged `h` rather than [`Harness::OpenCode`]. The caller re-tags the returned
+/// session and each message's harness bag.
+#[cfg(feature = "sqlite")]
+pub(crate) fn stream_conn_as(
+    h: Harness,
+    conn: &rusqlite::Connection,
+    r: &SessionRef,
+    opts: &Demand,
+    sink: &mut dyn MessageSink,
+) -> Result<Session> {
     let guard = crate::json::SqliteSessionGuard::new(|| false);
     let result = crate::stream::checked(sink, |sink| {
-        let mut spawns = crate::affordance::AffordanceSink::new(Harness::OpenCode, sink);
+        let mut spawns = crate::affordance::AffordanceSink::new(h, sink);
         db::stream_snapshot_with_guard(
             r,
             opts,
@@ -84,6 +99,12 @@ pub(crate) fn stream_conn(
     });
     guard.end_pass();
     result
+}
+
+/// The sessions an OpenCode-format SQLite store holds, discovered without parsing bodies.
+#[cfg(feature = "sqlite")]
+pub(crate) fn discover_db(db: &Path) -> Result<Vec<SessionRef>> {
+    db::discover(db)
 }
 
 use super::Adapter;

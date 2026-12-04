@@ -164,6 +164,7 @@ fn harness_color(h: Harness) -> &'static str {
         Harness::Grok => "#1d1d1f",
         Harness::Pi => "#6b4fbb",
         Harness::OpenCode => "#5b6ee1",
+        Harness::Zcode => "#0f9d9d",
         Harness::Gemini => "#4285f4",
         Harness::Antigravity => "#1a73e8",
         Harness::Hermes => "#8e44ad",

@@ -46,6 +46,8 @@ pub mod store;
 mod store_roots;
 pub mod wire;
 #[cfg(feature = "sqlite")]
+pub mod zcode;
+#[cfg(feature = "sqlite")]
 pub mod zed;
 
 /// Outcome of delivering a one-prompt seed conversation to a running harness server.
@@ -626,6 +628,11 @@ pub fn resume_target(h: Harness, id: &str) -> ResumeTarget {
         Harness::Codex => cli("codex", &["resume", id]),
         Harness::Grok => cli("grok", &["--resume", id]),
         Harness::OpenCode => cli("opencode", &["--session", id]),
+        // ZCode ships a desktop app here and its `zcode` CLI is not on PATH; a native row is
+        // resumed by opening the session in the app, not by a command cv can name.
+        Harness::Zcode => ResumeTarget::GuiOnly {
+            hint: format!("no CLI resume for zcode; open ZCode and pick session {id}"),
+        },
         Harness::Gemini => cli("gemini", &["--resume", id]),
         Harness::Antigravity => cli("agy", &["--conversation", id]),
         Harness::Hermes => cli("hermes", &["resume", id]),
@@ -1350,6 +1357,7 @@ const ORDER: [Harness; Harness::COUNT] = [
     Harness::Codex,
     Harness::Grok,
     Harness::OpenCode,
+    Harness::Zcode,
     Harness::Gemini,
     Harness::Antigravity,
     Harness::OpenClaw,
@@ -1503,8 +1511,12 @@ pub fn rootless(h: Harness) -> Option<&'static dyn Adapter> {
         Harness::Zed => &zed::ROOTLESS,
         #[cfg(feature = "sqlite")]
         Harness::Devin => &devin::ROOTLESS,
+        #[cfg(feature = "sqlite")]
+        Harness::Zcode => &zcode::ROOTLESS,
         #[cfg(not(feature = "sqlite"))]
-        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin => return None,
+        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin | Harness::Zcode => {
+            return None
+        }
     })
 }
 
@@ -1589,6 +1601,8 @@ pub fn for_harness(h: Harness) -> Option<Box<dyn Adapter>> {
         Harness::Codex => Box::new(codex::Codex::detect()),
         Harness::Grok => Box::new(grok::Grok::detect()),
         Harness::OpenCode => Box::new(opencode::OpenCode::detect()),
+        #[cfg(feature = "sqlite")]
+        Harness::Zcode => Box::new(zcode::Zcode::detect()),
         Harness::Gemini => Box::new(gemini::Gemini::detect()),
         Harness::Antigravity => Box::new(antigravity::Antigravity::detect()),
         Harness::OpenClaw => Box::new(openclaw::OpenClaw::detect()),
@@ -1614,7 +1628,9 @@ pub fn for_harness(h: Harness) -> Option<Box<dyn Adapter>> {
         #[cfg(feature = "sqlite")]
         Harness::Devin => Box::new(devin::Devin::detect()),
         #[cfg(not(feature = "sqlite"))]
-        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin => return None,
+        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin | Harness::Zcode => {
+            return None
+        }
     })
 }
 
@@ -1661,8 +1677,12 @@ pub fn for_harness_with_root(h: Harness, root: &Path) -> Option<Box<dyn Adapter>
         Harness::Zed => Box::new(zed::Zed::with_root(root)),
         #[cfg(feature = "sqlite")]
         Harness::Devin => Box::new(devin::Devin::with_root(root)),
+        #[cfg(feature = "sqlite")]
+        Harness::Zcode => Box::new(zcode::Zcode::with_db(root.join("db.sqlite"))),
         #[cfg(not(feature = "sqlite"))]
-        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin => return None,
+        Harness::Hermes | Harness::Cursor | Harness::Goose | Harness::Zed | Harness::Devin | Harness::Zcode => {
+            return None
+        }
     })
 }
 

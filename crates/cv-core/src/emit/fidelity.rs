@@ -109,11 +109,14 @@ fn reparse_with(
             &sref(result.new_id.clone(), result.path.clone()),
         ),
         #[cfg(not(feature = "sqlite"))]
-        Harness::Hermes | Harness::Antigravity | Harness::Devin => anyhow::bail!("re-parse for {target} not supported"),
+        Harness::Hermes | Harness::Antigravity | Harness::Devin | Harness::Zcode => {
+            anyhow::bail!("re-parse for {target} not supported")
+        }
         Harness::Cursor
         | Harness::Pi
         | Harness::Goose
         | Harness::Zed
+        | Harness::Zcode
         | Harness::Kimi
         | Harness::KimiCode
         | Harness::ChatGptExport
@@ -431,6 +434,9 @@ pub(crate) fn holds_fields(h: Harness) -> &'static [Field] {
         Harness::Codex => &[Text, ThinkingText, ThinkingEncrypted, Image, ToolUse, ToolResult, ToolName, IsError, Usage, UsageCacheCreation, Timestamp, TimestampToolTurn, Cwd, SessionModel, SystemPrompt, CompleteReparse],
         Harness::Grok => &[Text, ThinkingText, ThinkingEncrypted, ToolUse, ToolResult, IsError, UsageCacheCreation, Title, Cwd, SessionModel, CompleteReparse],
         Harness::OpenCode => &[Text, ThinkingText, ThinkingSignature, Image, File, ToolUse, ToolResult, ToolName, IsError, Details, Usage, Cost, UsageCacheCreation, Timestamp, Id, Title, Cwd, SessionModel],
+        // ZCode's store is OpenCode's 1.x layout (same codec, same part taxonomy) and carries the
+        // same fields; the fork moved the session model to the message row but still records it.
+        Harness::Zcode => &[Text, ThinkingText, ThinkingSignature, Image, File, ToolUse, ToolResult, ToolName, IsError, Details, Usage, Cost, UsageCacheCreation, Timestamp, Id, Title, Cwd, SessionModel],
         Harness::OpenClaw => &[Text, ThinkingText, ThinkingSignature, Image, ToolUse, ToolResult, ToolName, IsError, Usage, UsageCacheCreation, Timestamp, TimestampToolTurn, Id, IdToolTurn, Title, Cwd, SessionModel, CompleteReparse],
         Harness::Gemini => &[Text, ThinkingText, Image, File, ToolUse, ToolResult, ToolName, IsError, Usage, UsageCacheCreation, Timestamp, Id, Title, Cwd, SessionModel, CompleteReparse],
         Harness::Hermes => &[Text, ThinkingText, ThinkingEncrypted, Image, ToolUse, ToolResult, ToolName, Usage, UsageCacheCreation, Timestamp, TimestampToolTurn, Title, Cwd, SessionModel, SystemPrompt],
@@ -493,7 +499,7 @@ pub(super) fn target_holds(t: Harness, field: Field) -> bool {
 /// which ids and timestamps their readers recover from the enclosing call record.
 #[cfg(test)]
 pub(super) fn folds_tool_result(t: Harness) -> bool {
-    matches!(t, Harness::OpenCode | Harness::Gemini)
+    matches!(t, Harness::OpenCode | Harness::Zcode | Harness::Gemini)
 }
 
 /// What a target's writer (and its reader, on the way back) does beyond the fields it holds
@@ -545,6 +551,7 @@ pub(crate) fn write_rules(h: Harness) -> WriteRules {
         },
         Harness::Codex
         | Harness::OpenCode
+        | Harness::Zcode
         | Harness::OpenClaw
         | Harness::Hermes
         | Harness::LmStudio
@@ -1166,6 +1173,8 @@ fn reparse_sqlite_projected(
     let r = SessionRef::new(result.new_id.clone(), target, result.path.clone());
     let metadata = match target {
         Harness::OpenCode => crate::harness::opencode::stream_conn(conn, &r, &opts, &mut sink)?,
+        // ZCode's store is the OpenCode 1.x schema under the fork's ids; the codec is OpenCode's.
+        Harness::Zcode => crate::harness::opencode::stream_conn_as(Harness::Zcode, conn, &r, &opts, &mut sink)?,
         Harness::Hermes => crate::harness::hermes::stream_conn_verified(conn, &r, &opts, &mut sink)?,
         Harness::OpenClaw => crate::harness::openclaw::stream_sqlite_conn(conn, &r, &opts, &mut sink)?,
         Harness::Devin => crate::harness::devin::stream_conn_verified(conn, &r, &opts, &mut sink)?,
