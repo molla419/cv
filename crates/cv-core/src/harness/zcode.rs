@@ -89,8 +89,14 @@ fn zcode_db() -> Option<PathBuf> {
 
 /// Present each message under [`Harness::Zcode`]'s bag instead of OpenCode's. OpenCode's codec
 /// fills `extra["opencode"]`; the record shapes are identical, so only the key changes.
+///
+/// It also dates the tool-result turns the codec synthesizes: a store folds a result into its
+/// call's `tool` part, so the split-out turn has no timestamp of its own. It happened during the
+/// turn that made the call, so it takes that turn's timestamp — without this every target has to
+/// supply one and reports `tool timestamps supplied by target`.
 struct Retag<'a> {
     inner: &'a mut dyn MessageSink,
+    last_ts: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 impl MessageSink for Retag<'_> {
@@ -99,6 +105,12 @@ impl MessageSink for Retag<'_> {
     }
 
     fn message(&mut self, mut m: Message) -> Flow {
+        if m.role == Role::Tool && m.timestamp.is_none() {
+            m.timestamp = self.last_ts;
+        }
+        if m.timestamp.is_some() {
+            self.last_ts = m.timestamp;
+        }
         if let Some(bag) = m.extra.remove(Harness::OpenCode.as_str()) {
             m.extra.insert(Harness::Zcode.as_str().to_string(), bag);
         }
@@ -185,7 +197,7 @@ impl Adapter for Zcode {
     fn stream(&self, r: &SessionRef, opts: &Demand, sink: &mut dyn MessageSink) -> Result<Session> {
         let conn =
             crate::harness::store::sqlite::open_ro(&r.path).with_context(|| format!("opening {}", r.path.display()))?;
-        let mut retag = Retag { inner: sink };
+        let mut retag = Retag { inner: sink, last_ts: None };
         let mut session = conn.read(|conn, reads| {
             opencode::stream_conn_from(Harness::Zcode, conn, reads, r, opts, &mut retag)
         })?;
@@ -224,7 +236,7 @@ mod tests {
             }
         }
         let mut collect = Collect(&mut got);
-        let mut retag = Retag { inner: &mut collect };
+        let mut retag = Retag { inner: &mut collect, last_ts: None };
         assert_eq!(retag.message(msg), Flow::Continue);
         let out = got.expect("delivered");
         assert!(out.harness_extra(Harness::OpenCode).is_none());

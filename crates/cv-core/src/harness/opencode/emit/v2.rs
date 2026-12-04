@@ -24,6 +24,26 @@ fn bootstrap(tx: &rusqlite::Transaction<'_>) -> Result<()> {
     Ok(())
 }
 
+/// OpenCode-shaped harness facts under whichever bag holds them: a session read from ZCode keeps
+/// OpenCode's payload (the fork is a 1.x clone) under the `zcode` bag. Writing them lets an error
+/// turn, an agent, a finish reason and a provider survive a ZCode -> OpenCode port instead of being
+/// reported as a lost kind.
+fn session_bag(session: &Session) -> Option<&serde_json::Map<String, Value>> {
+    session.harness_extra(Harness::OpenCode).or_else(|| {
+        (session.harness == Harness::Zcode)
+            .then(|| session.harness_extra(Harness::Zcode))
+            .flatten()
+    })
+}
+
+fn message_bag<'a>(session: &Session, msg: &'a Message) -> Option<&'a serde_json::Map<String, Value>> {
+    msg.harness_extra(Harness::OpenCode).or_else(|| {
+        (session.harness == Harness::Zcode)
+            .then(|| msg.harness_extra(Harness::Zcode))
+            .flatten()
+    })
+}
+
 #[cfg(test)]
 pub(super) fn write_database(
     session: &Session,
@@ -97,7 +117,7 @@ pub(super) fn write_database_with_verify(
         "INSERT OR IGNORE INTO project (id,worktree,time_created,time_updated,sandboxes) VALUES (?1,?2,?3,?3,'[]')",
         params![project, cwd, created],
     )?;
-    let bag = session.harness_extra(Harness::OpenCode);
+    let bag = session_bag(session);
     let provider = super::provider_id(session, session.model.as_deref().unwrap_or_default());
     let model = session
         .model
@@ -268,7 +288,7 @@ pub(super) fn write_database_with_verify(
         let mid = &message_ids[index];
         let mut bytes = Vec::new();
         let mut row = ObjectWriter::new(&mut bytes)?;
-        let extra = msg.harness_extra(Harness::OpenCode);
+        let extra = message_bag(session, msg);
         let ty = if msg.role == Role::Assistant || msg.role == Role::Tool {
             "assistant"
         } else if msg.role == Role::System {
